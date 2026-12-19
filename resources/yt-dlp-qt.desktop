@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=yt-dlp Qt
+GenericName=Descargador de Video y Audio
+Comment=Interfaz cómoda en Qt6 para yt-dlp
+Exec=yt-dlp-qt %U
+Icon=yt-dlp-qt
+Terminal=false
+Categories=Network;AudioVideo;Qt;
+Keywords=youtube;yt-dlp;video;audio;download;descargar;
