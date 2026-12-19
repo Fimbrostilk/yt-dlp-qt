@@ -99,6 +99,7 @@ jobs:
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-qt6-base
             mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-tools
             zip
 
       - name: Configure & Build
@@ -109,14 +110,17 @@ jobs:
       - name: Run unit tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: ctest --test-dir build --output-on-failure
+        run: |
+          ./build/ytdlp_tests.exe -v2
+          ctest --test-dir build --output-on-failure
 
       - name: Package portable Windows bundle
         run: |
           mkdir -p dist/yt-dlp-qt
           cp build/yt-dlp-qt.exe README.md LICENSE dist/yt-dlp-qt/
 
-          windeployqt-qt6 --release --no-translations --no-compiler-runtime dist/yt-dlp-qt/yt-dlp-qt.exe
+          WINDEPLOYQT="$(command -v windeployqt-qt6 || command -v windeployqt6 || command -v windeployqt)"
+          "$WINDEPLOYQT" --release --no-translations --no-compiler-runtime dist/yt-dlp-qt/yt-dlp-qt.exe
 
           # Copy all transitive UCRT64 DLL dependencies (MinGW, OpenSSL, ICU, etc.)
           copy_deps() {

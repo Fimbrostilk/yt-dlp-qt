@@ -206,39 +206,9 @@ void TestCore::testDownloadManagerEndToEnd() {
     QTemporaryDir tempDir;
     QVERIFY(tempDir.isValid());
 
-    const QString fakeOutFile = tempDir.filePath(QStringLiteral("output.mp4"));
-#ifdef Q_OS_WIN
-    const QString fakeBin = tempDir.filePath(QStringLiteral("fake-yt-dlp.cmd"));
-    {
-        QFile script(fakeBin);
-        QVERIFY(script.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        const QByteArray content = QStringLiteral(
-            "@echo off\r\n"
-            "echo YTDLP_PROG^| 25.0%%^| 4.0MiB/s^|00:05^| 10.0MiB^|downloading\r\n"
-            "echo YTDLP_PROG^|100.0%%^| 5.0MiB/s^|00:00^| 10.0MiB^|finished\r\n"
-            "echo [Merger] Merging formats into \"%1\"\r\n"
-            "echo YTDLP_DEST^|%1\r\n"
-            "exit /b 0\r\n").arg(fakeOutFile).toUtf8();
-        script.write(content);
-        script.close();
-    }
-#else
-    const QString fakeBin = tempDir.filePath(QStringLiteral("fake-yt-dlp.sh"));
-    {
-        QFile script(fakeBin);
-        QVERIFY(script.open(QIODevice::WriteOnly | QIODevice::Truncate));
-        const QByteArray content = QStringLiteral(
-            "#!/usr/bin/env bash\n"
-            "echo 'YTDLP_PROG| 25.0%| 4.0MiB/s|00:05| 10.0MiB|downloading'\n"
-            "echo 'YTDLP_PROG|100.0%| 5.0MiB/s|00:00| 10.0MiB|finished'\n"
-            "echo '[Merger] Merging formats into \"%1\"'\n"
-            "echo 'YTDLP_DEST|%1'\n"
-            "exit 0\n").arg(fakeOutFile).toUtf8();
-        script.write(content);
-        script.close();
-        QVERIFY(script.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
-    }
-#endif
+    const QString fakeBin = QString::fromUtf8(FAKE_YTDLP_PATH);
+    QVERIFY2(QFileInfo::exists(fakeBin), qPrintable(fakeBin));
+    const QString fakeOutFile = tempDir.path() + QStringLiteral("/output.mp4");
 
     const QString histFile = tempDir.filePath(QStringLiteral("history.json"));
 

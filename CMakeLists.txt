@@ -76,6 +76,9 @@ if(BUILD_TESTING)
     enable_testing()
     find_package(Qt6 6.2 COMPONENTS Test)
     if(Qt6Test_FOUND)
+        add_executable(fake_ytdlp
+            tests/fake_ytdlp.cpp
+        )
         add_executable(ytdlp_tests
             tests/test_core.h
             tests/test_core.cpp
@@ -84,6 +87,10 @@ if(BUILD_TESTING)
             ytdlp_core
             Qt6::Test
         )
+        target_compile_definitions(ytdlp_tests PRIVATE
+            FAKE_YTDLP_PATH="$<TARGET_FILE:fake_ytdlp>"
+        )
+        add_dependencies(ytdlp_tests fake_ytdlp)
         add_test(NAME ytdlp_core_tests COMMAND ytdlp_tests)
     endif()
 endif()
